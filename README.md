@@ -1,122 +1,177 @@
 # SkyBot
 
-SkyBot is a small Discord bot you host yourself. It covers moderation, logging, tickets, welcome messages and a few everyday tools, and keeps its data in one SQLite file.
+A small Discord bot you host yourself, for moderation, logging, tickets, welcome messages and everyday server tools. One process, one SQLite file, no dashboard and no telemetry.
 
-It runs as a single process. There is no dashboard, no telemetry and no paid tier.
+[Setup](#setup) · [Commands](#commands) · [Configuration](#configuration) · [Guide](docs/guide.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 ## Features
 
-- **Moderation**: bans, kicks, timeouts and warnings, each saved as a numbered case, plus bulk message deletion
-- **Logging**: message edits and deletes, joins and leaves, bans, role and channel changes, and moderation cases, all in one channel
-- **Tickets**: private support channels opened with a button, with an optional text transcript
-- **Welcome**: a welcome message and up to five roles for new members
-- **Utility**: AFK status, reminders that survive restarts, native polls, embeds
+|                |                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| **Moderation** | Bans, kicks, timeouts and warnings, each saved as a numbered case with a reason              |
+| **Logging**    | Message edits and deletes, joins, leaves, bans, role and channel changes, all in one channel |
+| **Tickets**    | Private support channels opened with a button, with an optional text transcript              |
+| **Welcome**    | A welcome message and up to five roles for new members                                       |
+| **Utility**    | AFK status, reminders that survive restarts, native polls and embeds                         |
 
 ## Setup
 
-You need [Node.js](https://nodejs.org) 22.12 or newer and [pnpm](https://pnpm.io).
+### 1. Create the bot
 
-1. Create an application in the [Discord developer portal](https://discord.com/developers/applications). On its **Bot** page, copy the token and turn on the two [privileged intents](#intents).
-2. Invite the bot. Replace `APPLICATION_ID` with the ID from the **General Information** page:
+1. Open the [Discord developer portal](https://discord.com/developers/applications) and create an application.
+2. On the **Bot** page, turn on **Server Members Intent** and **Message Content Intent**, then reset and copy the token.
+3. Open this link to invite the bot. Replace `APPLICATION_ID` with the ID on the **General Information** page.
 
-   ```
+   ```text
    https://discord.com/oauth2/authorize?client_id=APPLICATION_ID&scope=bot+applications.commands&permissions=564324611517462
    ```
 
-3. Get the code and create your settings file:
+4. In your server's role settings, move the bot's role above the roles it should moderate or hand out.
 
-   ```sh
-   git clone https://github.com/kirawth/skybot.git
-   cd skybot
-   pnpm install
-   cp .env.example .env
-   ```
+### 2. Get the code
 
-4. Put your token in `.env`, then build and start the bot:
+```sh
+git clone https://github.com/kirawth/skybot.git
+cd skybot
+cp .env.example .env
+```
 
-   ```sh
-   pnpm build
-   pnpm start
-   ```
+Open `.env` and paste the token after `DISCORD_TOKEN=`.
 
-Move the bot's role above the roles it should moderate or hand out. Discord doesn't let a bot act on anyone whose top role is level with or above its own.
+### 3. Run it
 
-To update, run `git pull`, `pnpm install` and `pnpm build`, then start the bot again. Database changes are applied at startup.
+Pick one:
 
-## Environment
+|                                 | Good for                                         | You need                  |
+| ------------------------------- | ------------------------------------------------ | ------------------------- |
+| [**Node.js**](#option-a-nodejs) | Trying it out or developing                      | Node.js 22.12+, pnpm      |
+| [**PM2**](#option-b-pm2)        | A server where you already run Node.js apps      | Node.js 22.12+, pnpm, PM2 |
+| [**Docker**](#option-c-docker)  | A server where you don't want to install Node.js | Docker with Compose       |
 
-| Variable        | Required | What it does                                                                                                    |
-| --------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
-| `DISCORD_TOKEN` | Yes      | The bot token                                                                                                   |
-| `OWNER_IDS`     | No       | User IDs, separated by commas, that may use the [developer commands](#developer-commands). Empty turns them off |
-| `DATABASE_PATH` | No       | Where to keep the SQLite file. Default: `./data/skybot.db`                                                      |
-| `DEV_GUILD_ID`  | No       | A server ID. Slash commands then sync to that server only. Useful while developing                              |
+#### Option A: Node.js
 
-## Intents
+```sh
+pnpm install
+pnpm build
+pnpm start
+```
 
-Turn both of these on under **Privileged Gateway Intents** on the Bot page. SkyBot can't connect without them.
+The bot runs until you close the terminal or press Ctrl+C.
 
-| Intent          | Needed for                                                                             |
-| --------------- | -------------------------------------------------------------------------------------- |
-| Server Members  | Welcome messages, autoroles, and logging joins and leaves                              |
-| Message Content | Logging what was edited or deleted, ticket transcripts, and the `?by` developer prefix |
+#### Option B: PM2
 
-SkyBot also uses the Guilds, Guild Moderation and Guild Messages intents, which need no setup.
+[PM2](https://pm2.keymetrics.io) keeps the bot running in the background and restarts it after a crash. Install it with `npm install -g pm2`.
 
-Recent messages are kept in memory so the log can show what was deleted. Message content is never written to the database.
+```sh
+pnpm install
+pnpm build
+pm2 start ecosystem.config.cjs
+```
 
-## Docker
+`pm2 logs skybot` shows the output. To start the bot when the server boots, run `pm2 startup`, follow what it prints, then run `pm2 save`.
 
-With `.env` filled in:
+#### Option C: Docker
 
 ```sh
 docker compose up -d --build
 ```
 
-The database lives in the `skybot-data` volume, so `DATABASE_PATH` is ignored here.
+`docker compose logs -f` shows the output. The database is kept in the `skybot-data` volume.
+
+---
+
+The console says `Logged in as` and the bot's name once it is online. Try `/help` in your server, then follow the [guide](docs/guide.md) to set up logging, tickets and welcome messages.
+
+## Configuration
+
+Settings are read from `.env` when the bot starts.
+
+| Variable        | Required | What it does                                                                                                    |
+| --------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
+| `DISCORD_TOKEN` | Yes      | The bot token                                                                                                   |
+| `OWNER_IDS`     | No       | User IDs, separated by commas, that may use the [developer commands](#developer-commands). Empty turns them off |
+| `DATABASE_PATH` | No       | The SQLite file. Default: `./data/skybot.db`. Docker always uses its volume                                     |
+| `DEV_GUILD_ID`  | No       | A server ID. Slash commands are then registered in that server only. For development                            |
+
+### Intents
+
+SkyBot can't connect without the two privileged intents from step 1.
+
+| Privileged intent | Needed for                                                                          |
+| ----------------- | ----------------------------------------------------------------------------------- |
+| Server Members    | Welcome messages, autoroles, and logging joins and leaves                           |
+| Message Content   | Logging edited and deleted text, ticket transcripts, and the `?by` developer prefix |
+
+It also uses Guilds, Guild Moderation and Guild Messages, which need no setup.
 
 ## Commands
 
-| Command                                | What it does                                                                              |
-| -------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `/ban` `/unban` `/kick`                | Remove people from the server, or let them back in                                        |
-| `/timeout` `/untimeout`                | Stop a member from talking for up to 28 days                                              |
-| `/warn`                                | Warn a member                                                                             |
-| `/warnings list` `remove`              | See and remove warnings                                                                   |
-| `/purge`                               | Delete up to 100 recent messages                                                          |
-| `/logs set channel` `disable` `status` | Choose where log entries go                                                               |
-| `/ticket setup` `panel`                | Set up tickets and post the button                                                        |
-| `/ticket add` `remove` `close`         | Manage an open ticket                                                                     |
-| `/welcome set` `disable` `test`        | Welcome new members. The message can use `{user}`, `{username}`, `{server}` and `{count}` |
-| `/autorole add` `remove` `list`        | Give roles to new members                                                                 |
-| `/afk`                                 | Tell people who mention you that you are away                                             |
-| `/remind create` `list` `delete`       | Reminders                                                                                 |
-| `/poll`                                | Start a Discord poll                                                                      |
-| `/embed` `/say`                        | Post as the bot                                                                           |
-| `/userinfo` `/serverinfo` `/avatar`    | Look things up                                                                            |
-| `/help` `/ping` `/about`               | About the bot                                                                             |
+The last column is the permission a member needs. You can limit commands to certain roles or channels in **Server Settings > Integrations**.
+
+### Moderation
+
+| Command                    | What it does                                 | Permission      |
+| -------------------------- | -------------------------------------------- | --------------- |
+| `/ban`                     | Ban a user, even one who isn't in the server | Ban Members     |
+| `/unban`                   | Lift a ban                                   | Ban Members     |
+| `/kick`                    | Kick a member                                | Kick Members    |
+| `/timeout`                 | Stop a member from talking for up to 28 days | Timeout Members |
+| `/untimeout`               | End a timeout early                          | Timeout Members |
+| `/warn`                    | Warn a member                                | Timeout Members |
+| `/warnings list`, `remove` | See or remove warnings                       | Timeout Members |
+| `/purge`                   | Delete up to 100 recent messages             | Manage Messages |
+
+### Server setup
+
+| Command                                  | What it does                                 | Permission                   |
+| ---------------------------------------- | -------------------------------------------- | ---------------------------- |
+| `/logs set channel`, `disable`, `status` | Choose where log entries go                  | Manage Server                |
+| `/welcome set`, `disable`, `test`        | Welcome new members                          | Manage Server                |
+| `/autorole add`, `remove`, `list`        | Give roles to new members                    | Manage Roles                 |
+| `/ticket setup`, `panel`                 | Set up tickets and post the button           | Manage Server                |
+| `/ticket add`, `remove`                  | Let a member into a ticket, or take them out | Ticket staff role            |
+| `/ticket close`                          | Close a ticket                               | Its opener or the staff role |
+
+### Utility
+
+| Command                            | What it does                                  | Permission      |
+| ---------------------------------- | --------------------------------------------- | --------------- |
+| `/afk`                             | Tell people who mention you that you are away | Everyone        |
+| `/remind create`, `list`, `delete` | Set reminders up to a year ahead              | Everyone        |
+| `/poll`                            | Start a Discord poll                          | Create Polls    |
+| `/embed`                           | Post an embed                                 | Manage Messages |
+| `/say`                             | Post a message as the bot                     | Manage Messages |
+
+### Info
+
+`/help`, `/ping`, `/about`, `/userinfo`, `/serverinfo` and `/avatar` are open to everyone.
 
 ### Developer commands
 
-These come from [byaku](https://www.npmjs.com/package/byaku) and only work for the IDs in `OWNER_IDS`. **They can run any code on the machine that hosts the bot**, so list only accounts you fully trust. Without `OWNER_IDS` they aren't loaded at all.
+> [!WARNING]
+> These can run any code on the machine that hosts the bot. Only put accounts you fully trust in `OWNER_IDS`.
 
-Use `/byaku`, the `?by` prefix, or mention the bot:
+They come from [byaku](https://github.com/kirawth/byaku) and aren't loaded at all while `OWNER_IDS` is empty. Use `/byaku`, the `?by` prefix, or mention the bot:
 
-| Message        | What it does                                                  |
-| -------------- | ------------------------------------------------------------- |
-| `?by help`     | List everything byaku can do                                  |
-| `?by cmd sync` | Upload the slash commands. Add a server ID to sync only there |
-| `?by servers`  | List the servers the bot is in                                |
-| `?by shutdown` | Shut the bot down cleanly                                     |
+| Message        | What it does                                                           |
+| -------------- | ---------------------------------------------------------------------- |
+| `?by help`     | List everything byaku can do                                           |
+| `?by cmd sync` | Register the slash commands again. Add a server ID to do it only there |
+| `?by servers`  | List the servers the bot is in                                         |
+| `?by shutdown` | Shut the bot down cleanly                                              |
+
+## Privacy
+
+SkyBot stores settings, moderation cases, open and closed tickets, reminders and AFK texts in its SQLite file. It keeps recent messages in memory so the log can show what was deleted, and never writes them to the database. If you turn on logging or ticket transcripts, that text is posted in the Discord channels you choose.
 
 ## Project layout
 
-```
+```text
 apps/bot            The bot
   src/commands      Slash commands, one folder per category
   src/components    Buttons
   src/events        Gateway events
-  src/services      What the commands and events share
+  src/services      Logic shared by commands and events
   src/plugins       Developer commands
   src/lib           Small helpers
 packages/config     Reads and checks the environment
@@ -124,10 +179,12 @@ packages/database   Schema, migrations and queries
 packages/ui         Message styling
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) to work on it.
+## Contributing
+
+Bug reports and small improvements are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first, and report security problems as described in [SECURITY.md](SECURITY.md).
 
 ## Credits
 
-SkyBot is made by [Hasibur Rahman](https://h4sib.pro/). It is built with [Seyfert](https://github.com/tiramisulabs/seyfert) and [byaku](https://github.com/kirawth/byaku).
+Made by [Hasibur Rahman](https://h4sib.pro/). Built with [Seyfert](https://github.com/tiramisulabs/seyfert) and [byaku](https://github.com/kirawth/byaku).
 
-Released under the [MIT license](LICENSE).
+[MIT license](LICENSE)
