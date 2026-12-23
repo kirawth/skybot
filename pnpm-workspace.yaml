@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - packages/*
+
+catalog:
+  seyfert: ^6.2.1
+  vitest: ^5.1.2
+
+# Both packages ship prebuilt binaries, so their install scripts are not needed.
+ignoredBuiltDependencies:
+  - better-sqlite3
+  - esbuild

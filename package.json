@@ -1,0 +1,32 @@
+{
+  "name": "skybot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small, self-hosted Discord bot for moderation, logging, tickets and everyday server tasks.",
+  "license": "MIT",
+  "author": "Hasibur Rahman (https://h4sib.pro)",
+  "homepage": "https://github.com/kirawth/skybot",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kirawth/skybot.git"
+  },
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "start": "node --env-file-if-exists=.env apps/bot/dist/index.js",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "pnpm build:packages && pnpm -r typecheck",
+    "test": "pnpm build:packages && pnpm -r test",
+    "build:packages": "pnpm --filter \"./packages/*\" build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}
