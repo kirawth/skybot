@@ -8,6 +8,10 @@ import { Command, type CommandContext, Declare } from 'seyfert';
 })
 export default class PingCommand extends Command {
   override async run(ctx: CommandContext) {
-    await ctx.write({ content: `Pong. ${Math.round(ctx.client.latency)} ms to Discord.` });
+    const { latency } = ctx.client;
+    // There is nothing to report until Discord has answered the first heartbeat.
+    await ctx.write({
+      content: Number.isFinite(latency) ? `Pong. ${Math.round(latency)} ms to Discord.` : 'Pong.',
+    });
   }
 }
