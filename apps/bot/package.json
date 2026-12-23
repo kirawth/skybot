@@ -1,0 +1,26 @@
+{
+  "name": "@skybot/bot",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "author": "Hasibur Rahman (https://h4sib.pro)",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@skybot/config": "workspace:*",
+    "@skybot/database": "workspace:*",
+    "@skybot/ui": "workspace:*",
+    "byaku": "^2.3.0",
+    "seyfert": "catalog:"
+  },
+  "devDependencies": {
+    "vitest": "catalog:"
+  }
+}
