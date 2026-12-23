@@ -1,0 +1,21 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: Include what you expected instead, and any error from the console. Remove your token first.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version
+      description: Shown by /about, with your Node.js version or "Docker"
+    validations:
+      required: true
