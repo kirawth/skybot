@@ -45,20 +45,20 @@ To update, run `git pull`, `pnpm install` and `pnpm build`, then start the bot a
 
 ## Environment
 
-| Variable | Required | What it does |
-| --- | --- | --- |
-| `DISCORD_TOKEN` | Yes | The bot token |
-| `OWNER_IDS` | No | User IDs, separated by commas, that may use the [developer commands](#developer-commands). Empty turns them off |
-| `DATABASE_PATH` | No | Where to keep the SQLite file. Default: `./data/skybot.db` |
-| `DEV_GUILD_ID` | No | A server ID. Slash commands then sync to that server only. Useful while developing |
+| Variable        | Required | What it does                                                                                                    |
+| --------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
+| `DISCORD_TOKEN` | Yes      | The bot token                                                                                                   |
+| `OWNER_IDS`     | No       | User IDs, separated by commas, that may use the [developer commands](#developer-commands). Empty turns them off |
+| `DATABASE_PATH` | No       | Where to keep the SQLite file. Default: `./data/skybot.db`                                                      |
+| `DEV_GUILD_ID`  | No       | A server ID. Slash commands then sync to that server only. Useful while developing                              |
 
 ## Intents
 
 Turn both of these on under **Privileged Gateway Intents** on the Bot page. SkyBot can't connect without them.
 
-| Intent | Needed for |
-| --- | --- |
-| Server Members | Welcome messages, autoroles, and logging joins and leaves |
+| Intent          | Needed for                                                                             |
+| --------------- | -------------------------------------------------------------------------------------- |
+| Server Members  | Welcome messages, autoroles, and logging joins and leaves                              |
 | Message Content | Logging what was edited or deleted, ticket transcripts, and the `?by` developer prefix |
 
 SkyBot also uses the Guilds, Guild Moderation and Guild Messages intents, which need no setup.
@@ -77,24 +77,24 @@ The database lives in the `skybot-data` volume, so `DATABASE_PATH` is ignored he
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `/ban` `/unban` `/kick` | Remove people from the server, or let them back in |
-| `/timeout` `/untimeout` | Stop a member from talking for up to 28 days |
-| `/warn` | Warn a member |
-| `/warnings list` `remove` | See and remove warnings |
-| `/purge` | Delete up to 100 recent messages |
-| `/logs set channel` `disable` `status` | Choose where log entries go |
-| `/ticket setup` `panel` | Set up tickets and post the button |
-| `/ticket add` `remove` `close` | Manage an open ticket |
-| `/welcome set` `disable` `test` | Welcome new members. The message can use `{user}`, `{username}`, `{server}` and `{count}` |
-| `/autorole add` `remove` `list` | Give roles to new members |
-| `/afk` | Tell people who mention you that you are away |
-| `/remind create` `list` `delete` | Reminders |
-| `/poll` | Start a Discord poll |
-| `/embed` `/say` | Post as the bot |
-| `/userinfo` `/serverinfo` `/avatar` | Look things up |
-| `/help` `/ping` `/about` | About the bot |
+| Command                                | What it does                                                                              |
+| -------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `/ban` `/unban` `/kick`                | Remove people from the server, or let them back in                                        |
+| `/timeout` `/untimeout`                | Stop a member from talking for up to 28 days                                              |
+| `/warn`                                | Warn a member                                                                             |
+| `/warnings list` `remove`              | See and remove warnings                                                                   |
+| `/purge`                               | Delete up to 100 recent messages                                                          |
+| `/logs set channel` `disable` `status` | Choose where log entries go                                                               |
+| `/ticket setup` `panel`                | Set up tickets and post the button                                                        |
+| `/ticket add` `remove` `close`         | Manage an open ticket                                                                     |
+| `/welcome set` `disable` `test`        | Welcome new members. The message can use `{user}`, `{username}`, `{server}` and `{count}` |
+| `/autorole add` `remove` `list`        | Give roles to new members                                                                 |
+| `/afk`                                 | Tell people who mention you that you are away                                             |
+| `/remind create` `list` `delete`       | Reminders                                                                                 |
+| `/poll`                                | Start a Discord poll                                                                      |
+| `/embed` `/say`                        | Post as the bot                                                                           |
+| `/userinfo` `/serverinfo` `/avatar`    | Look things up                                                                            |
+| `/help` `/ping` `/about`               | About the bot                                                                             |
 
 ### Developer commands
 
@@ -102,12 +102,12 @@ These come from [byaku](https://www.npmjs.com/package/byaku) and only work for t
 
 Use `/byaku`, the `?by` prefix, or mention the bot:
 
-| Message | What it does |
-| --- | --- |
-| `?by help` | List everything byaku can do |
+| Message        | What it does                                                  |
+| -------------- | ------------------------------------------------------------- |
+| `?by help`     | List everything byaku can do                                  |
 | `?by cmd sync` | Upload the slash commands. Add a server ID to sync only there |
-| `?by servers` | List the servers the bot is in |
-| `?by shutdown` | Shut the bot down cleanly |
+| `?by servers`  | List the servers the bot is in                                |
+| `?by shutdown` | Shut the bot down cleanly                                     |
 
 ## Project layout
 
