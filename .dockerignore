@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/test
+.git
+.github
+.vscode
+.env
+.env.*
+data
+docs
+*.md

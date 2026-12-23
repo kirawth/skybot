@@ -1,0 +1,13 @@
+services:
+  skybot:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_PATH: /app/data/skybot.db
+    volumes:
+      - skybot-data:/app/data
+    # Not "unless-stopped", which would undo the shutdown command.
+    restart: on-failure
+
+volumes:
+  skybot-data:
