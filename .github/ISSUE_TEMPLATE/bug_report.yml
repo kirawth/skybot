@@ -16,6 +16,12 @@ body:
   - type: input
     attributes:
       label: Version
-      description: Shown by /about, with your Node.js version or "Docker"
+      description: Shown by /about
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: How do you run it?
+      options: [Node.js, PM2, Docker]
     validations:
       required: true

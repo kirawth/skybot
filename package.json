@@ -3,6 +3,17 @@
   "version": "1.0.0",
   "private": true,
   "description": "A small, self-hosted Discord bot for moderation, logging, tickets and everyday server tasks.",
+  "keywords": [
+    "discord",
+    "discord-bot",
+    "moderation",
+    "tickets",
+    "logging",
+    "self-hosted",
+    "seyfert",
+    "sqlite",
+    "typescript"
+  ],
   "license": "MIT",
   "author": "Hasibur Rahman (https://h4sib.pro)",
   "homepage": "https://github.com/kirawth/skybot",
@@ -10,6 +21,7 @@
     "type": "git",
     "url": "git+https://github.com/kirawth/skybot.git"
   },
+  "bugs": "https://github.com/kirawth/skybot/issues",
   "type": "module",
   "packageManager": "pnpm@10.33.0",
   "engines": {
