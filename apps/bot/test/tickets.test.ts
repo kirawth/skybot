@@ -1,4 +1,4 @@
-import { findTicketByChannel, saveTicketSettings } from '@skybot/database';
+import { findOpenTicket, findTicketByChannel, saveTicketSettings } from '@skybot/database';
 import type { GuildCommandContext } from 'seyfert';
 import { expect, test, vi } from 'vitest';
 import { canClose, closeTicket, openTicket } from '../src/services/tickets.js';
@@ -90,6 +90,16 @@ test('reopens when the old channel was deleted while the bot was offline', async
   // The stub hands out the same channel ID again, which only works if the old row was closed.
   await openTicket(client, '10', opener).catch(() => undefined);
   expect(created()).toHaveLength(2);
+});
+
+test('explains a deleted category and lets the member try again', async () => {
+  stubDiscord(({ path }) =>
+    path === '/guilds/10/channels' ? discordError(400, 50035) : undefined,
+  );
+  const client = await startClient();
+  saveTicketSettings(client.db, settings);
+  await expect(openTicket(client, '10', opener)).rejects.toThrow(/run \/ticket setup/);
+  expect(findOpenTicket(client.db, '10', opener.id)).toBeUndefined();
 });
 
 test('sends the transcript before deleting the channel', async () => {

@@ -10,6 +10,7 @@ export const DiscordCode = {
   MissingAccess: 50001,
   CannotMessageUser: 50007,
   MissingPermissions: 50013,
+  InvalidFormBody: 50035,
 } as const;
 
 export function isDiscordError(error: unknown, ...codes: number[]): boolean {

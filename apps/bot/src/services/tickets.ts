@@ -132,6 +132,10 @@ export async function openTicket(
     channelId = (await createTicketChannel(client, settings, opener)).id;
   } catch (error) {
     releaseTicket(db, ticket.id);
+    if (isDiscordError(error, DiscordCode.InvalidFormBody))
+      throw new UserError(
+        'The ticket category is full, or the category or staff role was deleted. Ask an admin to run /ticket setup.',
+      );
     throw error;
   }
   setTicketChannel(db, ticket.id, channelId);
